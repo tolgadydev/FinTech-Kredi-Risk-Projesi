@@ -26,7 +26,7 @@ def _rows(lines: list[str], scope: str):
         )
 
 
-def load_behaviour(path: Path, scope: str) -> int:
+def load_behaviour(path: str | Path, scope: str) -> int:
     if scope not in PREFIXES:
         raise ValueError(f"Bilinmeyen tür: {scope}. Seçenekler: {list(PREFIXES)}")
 
