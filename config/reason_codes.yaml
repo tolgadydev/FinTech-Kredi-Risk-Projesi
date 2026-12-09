@@ -24,3 +24,17 @@ g2_pos_dpd_max: Taksitli alımlardaki en uzun gecikme
 g2_cc_utilization_mean: Kredi kartı limit kullanımı
 g2_prev_count: Önceki başvuru sayısı
 g2_prev_refused_share: Reddedilen önceki başvuruların oranı
+syn_order_count: Sipariş sayısı (sentetik)
+syn_order_amount_mean: Ortalama sipariş tutarı (sentetik)
+syn_return_share: İade edilen siparişlerin oranı (sentetik)
+syn_invoice_late_share: Geç ödenen faturaların oranı (sentetik)
+syn_text_pc_0: Ürün yorumlarının içeriği (sentetik)
+syn_text_pc_1: Ürün yorumlarının içeriği (sentetik)
+syn_text_pc_2: Ürün yorumlarının içeriği (sentetik)
+syn_text_pc_3: Ürün yorumlarının içeriği (sentetik)
+syn_text_pc_4: Ürün yorumlarının içeriği (sentetik)
+syn_text_pc_5: Ürün yorumlarının içeriği (sentetik)
+syn_text_pc_6: Ürün yorumlarının içeriği (sentetik)
+syn_text_pc_7: Ürün yorumlarının içeriği (sentetik)
+syn_text_pc_8: Ürün yorumlarının içeriği (sentetik)
+syn_text_pc_9: Ürün yorumlarının içeriği (sentetik)
