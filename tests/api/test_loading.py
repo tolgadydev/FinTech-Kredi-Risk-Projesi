@@ -70,3 +70,9 @@ def test_unknown_scope_is_rejected(db, real_file):
 def test_management_command_loads_file(db, real_file):
     call_command("load_features", str(real_file), "--scope", "real")
     assert BehaviourFeatures.objects.count() == 2
+
+def test_if_empty_skips_already_loaded_scope(db, real_file):
+    call_command("load_features", str(real_file), "--scope", "real", "--if-empty")
+    BehaviourFeatures.objects.filter(sk_id_curr=100001).update(features={"g2_prev_count": 99.0})
+    call_command("load_features", str(real_file), "--scope", "real", "--if-empty")
+    assert BehaviourFeatures.objects.get(sk_id_curr=100001).features == {"g2_prev_count": 99.0}

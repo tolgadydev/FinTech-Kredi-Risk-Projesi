@@ -1,0 +1,118 @@
+name: kredi-risk
+
+x-django: &django
+  build:
+    context: .
+    dockerfile: services/api/Dockerfile
+  image: kredi-risk-api
+  environment: &django-env
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
+    DJANGO_DEBUG: "0"
+    DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api
+    DATABASE_URL: postgres://${POSTGRES_USER:?}:${POSTGRES_PASSWORD:?}@postgres:5432/${POSTGRES_DB:?}
+    CELERY_BROKER_URL: redis://redis:6379/0
+    SCORING_URL: http://scoring:8000
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  # Dışarıya port açmaz, yalnızca Django ve Celery ulaşabilir.
+  scoring:
+    build:
+      context: .
+      dockerfile: services/scoring/Dockerfile
+    volumes:
+      - ./models:/app/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      start_period: 30s
+
+  # Bir kez çalışıp kapanır: tabloları kurar, demo hesabını açar, özetleri yükler.
+  init:
+    <<: *django
+    environment:
+      <<: *django-env
+      DEMO_USERNAME: ${DEMO_USERNAME:?}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?}
+    volumes:
+      - ./data/features:/app/data/features:ro
+    command:
+      - sh
+      - -ec
+      - |
+        python manage.py migrate --noinput
+        python manage.py seed_demo
+        for scope in real synthetic; do
+          file=/app/data/features/behaviour_$$scope.jsonl
+          if [ -f "$$file" ]; then
+            python manage.py load_features "$$file" --scope "$$scope" --if-empty
+          else
+            echo "$$file yok, atlandı"
+          fi
+        done
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *django
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/admin/login/')"]
+      interval: 10s
+      start_period: 20s
+    depends_on: &django-ready
+      init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      scoring:
+        condition: service_started
+
+  worker:
+    <<: *django
+    command: ["celery", "-A", "core", "worker", "--loglevel=info", "--concurrency=2"]
+    depends_on: *django-ready
+
+  demo:
+    build:
+      context: .
+      dockerfile: demo/Dockerfile
+    environment:
+      API_URL: http://api:8000
+      DEMO_USERNAME: ${DEMO_USERNAME:?}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?}
+    volumes:
+      - ./data/demo:/app/data/demo:ro
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-8501}:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health')"]
+      interval: 10s
+      start_period: 20s
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
