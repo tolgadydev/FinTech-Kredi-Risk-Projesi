@@ -13,4 +13,4 @@ extend-exclude = ["services/api/credit/migrations"]
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.pyright]
-extraPaths = ["services/scoring", "services/api"]
+extraPaths = ["services/scoring", "services/api", "demo"]

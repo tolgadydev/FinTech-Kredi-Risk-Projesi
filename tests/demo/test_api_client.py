@@ -49,3 +49,8 @@ def test_unreachable_api_gives_readable_message():
 
     with pytest.raises(DemoError, match="ulaşılamıyor"):
         _client(handler).login("demo", "sifre")
+
+def test_empty_credentials_do_not_blame_the_form():
+    client = _client(lambda request: httpx.Response(400, json={}))
+    with pytest.raises(DemoError, match="Kullanıcı adı"):
+        client.login("", "")
