@@ -251,10 +251,10 @@ Sonra tarayıcıda `http://127.0.0.1:8000/docs` adresini aç.
 
 **Neden:** Elimizde gerçek e-ticaret ve Türkçe metin verisi yok. Sahte veri, bu hattın çalıştığını göstermek içindir.
 
-- [ ] Faker ile Türkçe sipariş, yorum ve fatura verisi üret.
-- [ ] Yorumları sayısal özelliklere çevir.
-- [ ] Sahte kolonların adını `syn_` ile başlat.
-- [ ] Model B'yi `data_scope=synthetic_demo` etiketiyle eğit.
+- [x] Faker ile Türkçe sipariş, yorum ve fatura verisi üret.
+- [x] Yorumları sayısal özelliklere çevir.
+- [x] Sahte kolonların adını `syn_` ile başlat.
+- [x] Model B'yi `data_scope=synthetic_demo` etiketiyle eğit.
 
 **Önemli:** Sahte veriye sinyali sen koyuyorsun. Model B'nin puanını asla başarı olarak gösterme ve sunumda sahte olduğunu açıkça söyle.
 
