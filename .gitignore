@@ -17,3 +17,6 @@ catboost_info/
 results/*_sample.json
 results/kaggle_submission.csv
 services/api/staticfiles/
+
+# Öğrenci numarası içerdiği için depoya girmez
+reports/*.docx
